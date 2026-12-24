@@ -3,11 +3,14 @@ package com.vida.az.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,9 +22,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.fastCoerceAtMost
+import androidx.compose.ui.util.lerp
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
@@ -31,13 +34,17 @@ import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
-import com.vida.az.game.GameTab
 import com.vida.az.ui.theme.VidaColors
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.tanh
 
 val LocalBgBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
 /**
- * Fundo ambiente com orbes luminosos cacheados em drawWithCache (zero alocação por frame).
+ * Fundo ambiente idêntico ao Finanças Az com gradientes radiais cacheados em drawWithCache.
  */
 @Composable
 fun AmbientGlassBackground(
@@ -45,38 +52,44 @@ fun AmbientGlassBackground(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val baseColor = if (isDark) Color(0xFF05060A) else Color(0xFFF2F5FA)
+    val baseColor = if (isDark) Color(0xFF05060A) else Color(0xFFF3F4F8)
     Box(
         modifier = modifier
             .background(baseColor)
             .drawWithCache {
                 val w = size.width
                 val h = size.height
-                val c1 = Offset(w * 0.14f, h * 0.09f)
-                val r1 = (w * 0.72f).coerceAtLeast(1f)
-                val b1 = Brush.radialGradient(
-                    listOf(accentColor.copy(alpha = if (isDark) 0.24f else 0.18f), Color.Transparent),
-                    c1, r1
-                )
+                if (isDark) {
+                    val c1 = Offset(w * 0.12f, h * 0.08f)
+                    val r1 = (w * 0.65f).coerceAtLeast(1f)
+                    val b1 = Brush.radialGradient(listOf(accentColor.copy(alpha = 0.17f), Color.Transparent), c1, r1)
 
-                val c2 = Offset(w * 0.88f, h * 0.22f)
-                val r2 = (w * 0.62f).coerceAtLeast(1f)
-                val b2 = Brush.radialGradient(
-                    listOf(Color(0xFF10B981).copy(alpha = if (isDark) 0.18f else 0.14f), Color.Transparent),
-                    c2, r2
-                )
+                    val c2 = Offset(w * 0.88f, h * 0.14f)
+                    val r2 = (w * 0.58f).coerceAtLeast(1f)
+                    val b2 = Brush.radialGradient(listOf(Color(0xFF10B981).copy(alpha = 0.14f), Color.Transparent), c2, r2)
 
-                val c3 = Offset(w * 0.45f, h * 0.88f)
-                val r3 = (w * 0.78f).coerceAtLeast(1f)
-                val b3 = Brush.radialGradient(
-                    listOf(Color(0xFF6366F1).copy(alpha = if (isDark) 0.18f else 0.12f), Color.Transparent),
-                    c3, r3
-                )
+                    val c3 = Offset(w * 0.50f, h * 0.93f)
+                    val r3 = (w * 0.72f).coerceAtLeast(1f)
+                    val b3 = Brush.radialGradient(listOf(accentColor.copy(alpha = 0.15f), Color.Transparent), c3, r3)
 
-                onDrawBehind {
-                    drawCircle(brush = b1, radius = r1, center = c1)
-                    drawCircle(brush = b2, radius = r2, center = c2)
-                    drawCircle(brush = b3, radius = r3, center = c3)
+                    onDrawBehind {
+                        drawCircle(brush = b1, radius = r1, center = c1)
+                        drawCircle(brush = b2, radius = r2, center = c2)
+                        drawCircle(brush = b3, radius = r3, center = c3)
+                    }
+                } else {
+                    val c1 = Offset(w * 0.15f, h * 0.08f)
+                    val r1 = (w * 0.65f).coerceAtLeast(1f)
+                    val b1 = Brush.radialGradient(listOf(accentColor.copy(alpha = 0.16f), Color.Transparent), c1, r1)
+
+                    val c2 = Offset(w * 0.85f, h * 0.18f)
+                    val r2 = (w * 0.60f).coerceAtLeast(1f)
+                    val b2 = Brush.radialGradient(listOf(Color(0xFF34D399).copy(alpha = 0.14f), Color.Transparent), c2, r2)
+
+                    onDrawBehind {
+                        drawCircle(brush = b1, radius = r1, center = c1)
+                        drawCircle(brush = b2, radius = r2, center = c2)
+                    }
                 }
             }
     )
@@ -106,10 +119,10 @@ fun LiquidGlassSurface(
                 )
             )
             .border(
-                width = 0.8.dp,
+                width = 0.75.dp,
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        borderColor.copy(alpha = (borderColor.alpha * 1.4f).coerceAtMost(0.55f)),
+                        borderColor.copy(alpha = (borderColor.alpha * 1.3f).coerceAtMost(0.45f)),
                         borderColor.copy(alpha = borderColor.alpha * 0.35f)
                     )
                 ),
@@ -121,7 +134,7 @@ fun LiquidGlassSurface(
 }
 
 /**
- * Botão REAL Liquid Glass usando Kyant0/backdrop (mesma engine AGSL de refração e lente).
+ * Botão REAL Liquid Glass idêntico ao Finanças Az (Kyant0/backdrop + InteractiveHighlight).
  */
 @Composable
 fun LiquidGlassButton(
@@ -135,16 +148,21 @@ fun LiquidGlassButton(
     content: @Composable BoxScope.() -> Unit
 ) {
     val isDark = VidaColors.IsDark
+    val animationScope = rememberCoroutineScope()
+    val interactiveHighlight = remember(animationScope) {
+        InteractiveHighlight(animationScope = animationScope)
+    }
+
     val accentColor = accentOverride ?: VidaColors.Accent
     val surfaceTint = when {
         isActive && isDark -> accentColor
-        isActive && !isDark -> accentColor
+        isActive && !isDark -> Color(0xFF14161E)
         else -> Color.Unspecified
     }
     val glassWash = when {
         isActive -> Color.Transparent
         isDark -> Color.White.copy(alpha = 0.06f)
-        else -> Color.White.copy(alpha = 0.42f)
+        else -> Color.White.copy(alpha = 0.36f)
     }
 
     val baseModifier = if (backdrop != null) {
@@ -176,10 +194,26 @@ fun LiquidGlassButton(
                     alpha = if (isDark) 0.25f else 0.14f
                 )
             },
+            layerBlock = {
+                val progress = interactiveHighlight.pressProgress
+                val offset = interactiveHighlight.offset
+                if (progress != 0f || offset != Offset.Zero) {
+                    val width = size.width
+                    val height = size.height
+                    val scale = lerp(1f, 1f + 4f.dp.toPx() / height.coerceAtLeast(1f), progress)
+                    val maxOffset = size.minDimension.coerceAtLeast(1f)
+                    translationX = maxOffset * tanh(0.05f * offset.x / maxOffset)
+                    translationY = maxOffset * tanh(0.05f * offset.y / maxOffset)
+                    val maxDragScale = 4f.dp.toPx() / height.coerceAtLeast(1f)
+                    val offsetAngle = atan2(offset.y, offset.x)
+                    scaleX = scale + maxDragScale * abs(cos(offsetAngle) * offset.x / size.maxDimension.coerceAtLeast(1f)) * (width / height.coerceAtLeast(1f)).fastCoerceAtMost(1f)
+                    scaleY = scale + maxDragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) * (height / width.coerceAtLeast(1f)).fastCoerceAtMost(1f)
+                }
+            },
             onDrawSurface = {
                 if (surfaceTint != Color.Unspecified) {
                     drawRect(surfaceTint, blendMode = BlendMode.Hue)
-                    drawRect(surfaceTint.copy(alpha = if (isDark) 0.72f else 0.86f))
+                    drawRect(surfaceTint.copy(alpha = if (isDark) 0.68f else 0.84f))
                 } else {
                     drawRect(glassWash)
                 }
@@ -191,10 +225,10 @@ fun LiquidGlassButton(
             .background(
                 if (surfaceTint != Color.Unspecified) surfaceTint
                 else if (isDark) Color.White.copy(alpha = 0.10f)
-                else Color.White.copy(alpha = 0.76f)
+                else Color.White.copy(alpha = 0.72f)
             )
             .border(
-                width = 0.8.dp,
+                width = 0.75.dp,
                 color = if (isDark) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.10f),
                 shape = shape
             )
@@ -208,153 +242,10 @@ fun LiquidGlassButton(
                 role = Role.Button,
                 onClick = onClick
             )
+            .then(interactiveHighlight.modifier)
+            .then(interactiveHighlight.gestureModifier)
             .padding(contentPadding),
         contentAlignment = Alignment.Center,
         content = content
     )
-}
-
-/**
- * Dock inferior flutuante Liquid Glass (pílula de abas + botão circular "+1" destacado).
- * Refrata o conteúdo real que passa por trás via contentBackdrop!
- */
-@Composable
-fun FloatingGlassGameDock(
-    selectedTab: GameTab,
-    onSelectTab: (GameTab) -> Unit,
-    onAdvanceYear: () -> Unit,
-    isAlive: Boolean,
-    backdrop: Backdrop,
-    modifier: Modifier = Modifier
-) {
-    val isDark = VidaColors.IsDark
-    val accent = VidaColors.Accent
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Pílula de navegação principal com refração real
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .height(60.dp)
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { Capsule() },
-                    effects = {
-                        vibrancy()
-                        blur(12f.dp.toPx())
-                        lens(
-                            refractionHeight = 14f.dp.toPx(),
-                            refractionAmount = 26f.dp.toPx(),
-                            depthEffect = true,
-                            chromaticAberration = true
-                        )
-                    },
-                    highlight = { Highlight.Default },
-                    shadow = {
-                        Shadow(
-                            radius = if (isDark) 18f.dp else 14f.dp,
-                            alpha = if (isDark) 0.42f else 0.18f
-                        )
-                    },
-                    innerShadow = {
-                        InnerShadow(
-                            radius = 7f.dp,
-                            alpha = if (isDark) 0.28f else 0.14f
-                        )
-                    },
-                    onDrawSurface = {
-                        drawRect(if (isDark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.62f))
-                    }
-                )
-                .padding(horizontal = 6.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            GameTab.entries.forEach { tab ->
-                val selected = tab == selectedTab
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(Capsule())
-                        .background(
-                            if (selected) accent.copy(alpha = if (isDark) 0.28f else 0.18f)
-                            else Color.Transparent
-                        )
-                        .border(
-                            width = if (selected) 0.8.dp else 0.dp,
-                            color = if (selected) accent.copy(alpha = 0.55f) else Color.Transparent,
-                            shape = Capsule()
-                        )
-                        .clickable { onSelectTab(tab) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = tab.label,
-                        fontSize = 11.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (selected) accent else VidaColors.TextSecondary,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-
-        // Botão circular destacado Liquid Glass "+1 Ano"
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { CircleShape },
-                    effects = {
-                        vibrancy()
-                        blur(10f.dp.toPx())
-                        lens(
-                            refractionHeight = 14f.dp.toPx(),
-                            refractionAmount = 28f.dp.toPx(),
-                            depthEffect = true,
-                            chromaticAberration = true
-                        )
-                    },
-                    highlight = { Highlight.Default },
-                    shadow = {
-                        Shadow(
-                            radius = 16f.dp,
-                            alpha = if (isDark) 0.45f else 0.22f
-                        )
-                    },
-                    onDrawSurface = {
-                        drawRect(accent, blendMode = BlendMode.Hue)
-                        drawRect(accent.copy(alpha = if (isDark) 0.78f else 0.90f))
-                    }
-                )
-                .clickable(enabled = isAlive, onClick = onAdvanceYear),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "+1",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White,
-                    lineHeight = 16.sp
-                )
-                Text(
-                    text = "ANO",
-                    fontSize = 8.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.6.sp,
-                    color = Color.White.copy(alpha = 0.92f),
-                    lineHeight = 9.sp
-                )
-            }
-        }
-    }
 }

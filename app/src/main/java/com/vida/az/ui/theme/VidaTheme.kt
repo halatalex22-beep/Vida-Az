@@ -12,51 +12,73 @@ import androidx.compose.ui.graphics.Color
 data class AccentOption(val label: String, val color: Color)
 
 val VIDA_ACCENTS = listOf(
-    AccentOption("Oceano", Color(0xFF0A84FF)),
-    AccentOption("Esmeralda", Color(0xFF10B981)),
-    AccentOption("Ametista", Color(0xFF8B5CF6)),
-    AccentOption("Pôr do Sol", Color(0xFFF97316))
+    AccentOption("Azul", Color(0xFF0A84FF)),
+    AccentOption("Verde", Color(0xFF10B981)),
+    AccentOption("Índigo", Color(0xFF6366F1)),
+    AccentOption("Coral", Color(0xFFF43F5E))
 )
 
 @Immutable
 data class VidaPalette(
     val isDark: Boolean,
-    val accent: Color,
-    val activeText: Color,
+    val background: Color,
     val surface: Color,
+    val surfaceElevated: Color,
     val glassFill: Color,
     val glassBorder: Color,
     val glassBorderSubtle: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val textMuted: Color,
+    val activeBg: Color,
+    val activeText: Color,
+    val accent: Color = Color(0xFF0A84FF),
     val emerald: Color = Color(0xFF10B981),
     val coral: Color = Color(0xFFFB7185),
-    val amber: Color = Color(0xFFFBBF24),
+    val amber: Color = Color(0xFFF59E0B),
     val indigo: Color = Color(0xFF818CF8),
     val pink: Color = Color(0xFFF472B6)
 )
 
-private val LocalVidaPalette = staticCompositionLocalOf {
-    VidaPalette(
-        isDark = true,
-        accent = Color(0xFF0A84FF),
-        activeText = Color.White,
-        surface = Color(0x18FFFFFF),
-        glassFill = Color(0x1EFFFFFF),
-        glassBorder = Color(0x38FFFFFF),
-        glassBorderSubtle = Color(0x22FFFFFF),
-        textPrimary = Color(0xFFF8FAFC),
-        textSecondary = Color(0xFFCBD5E1),
-        textMuted = Color(0xFF94A3B8)
-    )
-}
+private val DarkVidaPalette = VidaPalette(
+    isDark = true,
+    background = Color(0xFF05060A),
+    surface = Color(0xFF111216),
+    surfaceElevated = Color(0xFF181A20),
+    glassFill = Color(0x18FFFFFF),
+    glassBorder = Color(0x28FFFFFF),
+    glassBorderSubtle = Color(0x14FFFFFF),
+    textPrimary = Color(0xFFF5F5F7),
+    textSecondary = Color(0xFFA0A4B0),
+    textMuted = Color(0xFF6B7080),
+    activeBg = Color(0xFF0A84FF),
+    activeText = Color(0xFFFFFFFF)
+)
+
+private val LightVidaPalette = VidaPalette(
+    isDark = false,
+    background = Color(0xFFF3F4F8),
+    surface = Color(0xFFFFFFFF),
+    surfaceElevated = Color(0xFFE9EBF2),
+    glassFill = Color(0xB8FFFFFF),
+    glassBorder = Color(0x33000000),
+    glassBorderSubtle = Color(0x14000000),
+    textPrimary = Color(0xFF11131A),
+    textSecondary = Color(0xFF4F5566),
+    textMuted = Color(0xFF7D8496),
+    activeBg = Color(0xFF11131A),
+    activeText = Color(0xFFFFFFFF)
+)
+
+private val LocalVidaPalette = staticCompositionLocalOf { DarkVidaPalette }
 
 object VidaColors {
     val IsDark: Boolean @Composable get() = LocalVidaPalette.current.isDark
     val Accent: Color @Composable get() = LocalVidaPalette.current.accent
+    val Background: Color @Composable get() = LocalVidaPalette.current.background
     val ActiveText: Color @Composable get() = LocalVidaPalette.current.activeText
     val Surface: Color @Composable get() = LocalVidaPalette.current.surface
+    val SurfaceElevated: Color @Composable get() = LocalVidaPalette.current.surfaceElevated
     val GlassFill: Color @Composable get() = LocalVidaPalette.current.glassFill
     val GlassBorder: Color @Composable get() = LocalVidaPalette.current.glassBorder
     val GlassBorderSubtle: Color @Composable get() = LocalVidaPalette.current.glassBorderSubtle
@@ -77,38 +99,32 @@ fun VidaAzTheme(
     content: @Composable () -> Unit
 ) {
     val accent = VIDA_ACCENTS.getOrElse(accentIndex) { VIDA_ACCENTS.first() }.color
-    val palette = if (isDark) {
-        VidaPalette(
-            isDark = true,
-            accent = accent,
-            activeText = Color.White,
-            surface = Color(0x16FFFFFF),
-            glassFill = Color(0x1EFFFFFF),
-            glassBorder = Color(0x3CFFFFFF),
-            glassBorderSubtle = Color(0x22FFFFFF),
-            textPrimary = Color(0xFFF8FAFC),
-            textSecondary = Color(0xFFCBD5E1),
-            textMuted = Color(0xFF94A3B8)
-        )
-    } else {
-        VidaPalette(
-            isDark = false,
-            accent = accent,
-            activeText = Color.White,
-            surface = Color(0xB8FFFFFF),
-            glassFill = Color(0xCCFFFFFF),
-            glassBorder = Color(0x400F172A),
-            glassBorderSubtle = Color(0x1C0F172A),
-            textPrimary = Color(0xFF0F172A),
-            textSecondary = Color(0xFF334155),
-            textMuted = Color(0xFF64748B)
-        )
-    }
+    val base = if (isDark) DarkVidaPalette else LightVidaPalette
+    val palette = base.copy(
+        accent = accent,
+        activeBg = if (isDark) accent else Color(0xFF11131A)
+    )
 
     val colorScheme = if (isDark) {
-        darkColorScheme(primary = accent, background = Color(0xFF05060A), surface = Color(0xFF0F172A))
+        darkColorScheme(
+            primary = accent,
+            onPrimary = Color.White,
+            secondary = accent,
+            background = palette.background,
+            surface = palette.surface,
+            onBackground = palette.textPrimary,
+            onSurface = palette.textPrimary
+        )
     } else {
-        lightColorScheme(primary = accent, background = Color(0xFFF3F4F8), surface = Color.White)
+        lightColorScheme(
+            primary = accent,
+            onPrimary = Color.White,
+            secondary = accent,
+            background = palette.background,
+            surface = palette.surface,
+            onBackground = palette.textPrimary,
+            onSurface = palette.textPrimary
+        )
     }
 
     CompositionLocalProvider(LocalVidaPalette provides palette) {

@@ -1263,7 +1263,7 @@ private fun ActivitiesTabContent(
         }
 
         Text(
-            text = "Vida Az · v1.0.0 · Liquid Glass Edition",
+            text = "Vida Az · v1.1.0 · Liquid Glass Edition",
             fontSize = 11.5.sp,
             color = VidaColors.TextMuted,
             textAlign = TextAlign.Center,
