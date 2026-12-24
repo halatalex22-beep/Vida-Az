@@ -1,0 +1,1 @@
+# Vida Az ProGuard rules

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Coração / Prisma estilizado de vida + letra Vz -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,36 L44,72 L50,72 L64,36 L56,36 L47,60 L38,36 Z" />
+    <path
+        android:fillColor="#FF34D399"
+        android:pathData="M62,48 L78,48 L78,54 L69,66 L78,66 L78,72 L61,72 L61,66 L70,54 L62,54 Z" />
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M74,35 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+</vector>
