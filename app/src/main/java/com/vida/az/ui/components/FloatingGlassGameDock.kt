@@ -59,10 +59,9 @@ import kotlin.math.tanh
 private val LocalGameTabScale = staticCompositionLocalOf { { 1f } }
 
 /**
- * Exatamente o mesmo Dock inferior flutuante Liquid Glass do Finanças Az (iOS 26 / Convx):
- * - Esquerda: cápsula translúcida com 3 camadas ópticas, ícones vetoriais e lente deslizável
- *   com DampedDragAnimation, aberração cromática, esticamento por velocidade e feedback tátil
- * - Direita (separado): botão circular flutuante Liquid Glass "+1 ANO" com InteractiveHighlight
+ * Dock inferior flutuante Liquid Glass (iOS 26 / Convx) do Vida Az:
+ * - Esquerda: cápsula translúcida com 3 camadas ópticas, ícones vetoriais grandes (24dp) e lente deslizável
+ * - Direita (separado): botão circular flutuante Liquid Glass "+1 ANO" (68dp) com física elástica
  */
 @Composable
 fun FloatingGlassGameDock(
@@ -85,7 +84,7 @@ fun FloatingGlassGameDock(
     } else {
         Color(0xFF14161D).copy(alpha = 0.42f)
     }
-    val baseIconColor = if (isLightTheme) Color(0xFF1C202B) else Color.White.copy(alpha = 0.80f)
+    val baseIconColor = if (isLightTheme) Color(0xFF1C202B) else Color.White.copy(alpha = 0.84f)
 
     val tabsBackdrop = rememberLayerBackdrop()
 
@@ -93,7 +92,7 @@ fun FloatingGlassGameDock(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -233,7 +232,7 @@ fun FloatingGlassGameDock(
                         onDrawSurface = { drawRect(containerColor) }
                     )
                     .then(interactiveHighlight.modifier)
-                    .height(64f.dp)
+                    .height(68f.dp)
                     .fillMaxWidth()
                     .padding(4f.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -266,7 +265,7 @@ fun FloatingGlassGameDock(
                             onDrawSurface = { drawRect(containerColor) }
                         )
                         .then(interactiveHighlight.modifier)
-                        .height(56f.dp)
+                        .height(60f.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 4f.dp)
                         .graphicsLayer(colorFilter = ColorFilter.tint(accentColor)),
@@ -331,12 +330,12 @@ fun FloatingGlassGameDock(
                             drawRect(accentColor.copy(alpha = 0.07f * (1f - progress)))
                         }
                     )
-                    .height(56f.dp)
+                    .height(60f.dp)
                     .fillMaxWidth(1f / tabsCount)
             )
         }
 
-        // Botão circular flutuante "+1 ANO" separado à direita (mesma física do botão de Perfil do Finanças Az)
+        // Botão circular flutuante "+1 ANO" separado à direita
         DetachedAdvanceYearGlassButton(
             onClick = {
                 if (isAlive) {
@@ -370,7 +369,7 @@ private fun DetachedAdvanceYearGlassButton(
 
     Box(
         modifier = Modifier
-            .size(64.dp)
+            .size(68.dp)
             .drawBackdrop(
                 backdrop = backdrop,
                 shape = { Capsule() },
@@ -405,7 +404,7 @@ private fun DetachedAdvanceYearGlassButton(
                 },
                 onDrawSurface = {
                     drawRect(surfaceColor)
-                    drawRect(accentColor.copy(alpha = if (isLightTheme) 0.18f else 0.22f))
+                    drawRect(accentColor.copy(alpha = if (isLightTheme) 0.18f else 0.24f))
                 }
             )
             .clickable(
@@ -421,18 +420,18 @@ private fun DetachedAdvanceYearGlassButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "+1",
-                fontSize = 17.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
                 color = accentColor,
-                lineHeight = 17.sp
+                lineHeight = 20.sp
             )
             Text(
                 text = "ANO",
-                fontSize = 8.5.sp,
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.6.sp,
-                color = if (isLightTheme) Color(0xFF1C202B) else Color.White.copy(alpha = 0.85f),
-                lineHeight = 9.sp
+                letterSpacing = 0.7.sp,
+                color = if (isLightTheme) Color(0xFF1C202B) else Color.White.copy(alpha = 0.88f),
+                lineHeight = 10.sp
             )
         }
     }
@@ -461,14 +460,14 @@ private fun RowScope.GameLiquidTabCell(
             }
             .weight(1f)
             .fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        GameTabIcon(tab = tab, color = color, modifier = Modifier.size(20.dp))
+        GameTabIcon(tab = tab, color = color, modifier = Modifier.size(24.dp))
         Text(
             text = tab.label,
             color = color,
-            fontSize = 9.5.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Clip
@@ -485,80 +484,98 @@ private fun GameTabIcon(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val stroke = Stroke(width = w * 0.095f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val stroke = Stroke(width = w * 0.105f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (tab) {
             GameTab.VIDA -> {
-                // Batimento / pulso de vida
-                val p = Path().apply {
-                    moveTo(w * 0.08f, h * 0.55f)
-                    lineTo(w * 0.28f, h * 0.55f)
-                    lineTo(w * 0.40f, h * 0.22f)
-                    lineTo(w * 0.56f, h * 0.80f)
-                    lineTo(w * 0.70f, h * 0.44f)
-                    lineTo(w * 0.80f, h * 0.55f)
-                    lineTo(w * 0.92f, h * 0.55f)
+                // Ampulheta / Linha da Vida moderna (círculo + pulso interno)
+                drawCircle(
+                    color = color,
+                    radius = w * 0.40f,
+                    center = Offset(w * 0.50f, h * 0.50f),
+                    style = stroke
+                )
+                val pulse = Path().apply {
+                    moveTo(w * 0.24f, h * 0.52f)
+                    lineTo(w * 0.37f, h * 0.52f)
+                    lineTo(w * 0.45f, h * 0.32f)
+                    lineTo(w * 0.55f, h * 0.70f)
+                    lineTo(w * 0.63f, h * 0.46f)
+                    lineTo(w * 0.76f, h * 0.52f)
                 }
-                drawPath(p, color = color, style = stroke)
+                drawPath(pulse, color = color, style = stroke)
             }
             GameTab.CARREIRA -> {
-                // Maleta de trabalho
+                // Maleta executiva com fecho central
                 drawRoundRect(
                     color = color,
-                    topLeft = Offset(w * 0.14f, h * 0.32f),
-                    size = Size(w * 0.72f, h * 0.54f),
-                    cornerRadius = CornerRadius(w * 0.14f, w * 0.14f),
+                    topLeft = Offset(w * 0.12f, h * 0.30f),
+                    size = Size(w * 0.76f, h * 0.56f),
+                    cornerRadius = CornerRadius(w * 0.15f, w * 0.15f),
                     style = stroke
                 )
                 val handle = Path().apply {
-                    moveTo(w * 0.36f, h * 0.32f)
-                    lineTo(w * 0.36f, h * 0.20f)
-                    lineTo(w * 0.64f, h * 0.20f)
-                    lineTo(w * 0.64f, h * 0.32f)
+                    moveTo(w * 0.35f, h * 0.30f)
+                    lineTo(w * 0.35f, h * 0.17f)
+                    lineTo(w * 0.65f, h * 0.17f)
+                    lineTo(w * 0.65f, h * 0.30f)
                 }
                 drawPath(handle, color = color, style = stroke)
+                drawLine(
+                    color = color,
+                    start = Offset(w * 0.14f, h * 0.54f),
+                    end = Offset(w * 0.86f, h * 0.54f),
+                    strokeWidth = w * 0.085f,
+                    cap = StrokeCap.Round
+                )
+                drawCircle(color = color, radius = w * 0.055f, center = Offset(w * 0.50f, h * 0.54f))
             }
             GameTab.RELACOES -> {
-                // Coração minimalista
-                val heart = Path().apply {
-                    moveTo(w * 0.50f, h * 0.82f)
-                    cubicTo(w * 0.14f, h * 0.58f, w * 0.12f, h * 0.26f, w * 0.32f, h * 0.22f)
-                    cubicTo(w * 0.43f, h * 0.20f, w * 0.50f, h * 0.30f, w * 0.50f, h * 0.34f)
-                    cubicTo(w * 0.50f, h * 0.30f, w * 0.57f, h * 0.20f, w * 0.68f, h * 0.22f)
-                    cubicTo(w * 0.88f, h * 0.26f, w * 0.86f, h * 0.58f, w * 0.50f, h * 0.82f)
-                    close()
+                // Duas pessoas / Relações sociais
+                drawCircle(color = color, radius = w * 0.15f, center = Offset(w * 0.36f, h * 0.30f), style = stroke)
+                val body1 = Path().apply {
+                    moveTo(w * 0.12f, h * 0.82f)
+                    cubicTo(w * 0.12f, h * 0.56f, w * 0.60f, h * 0.56f, w * 0.60f, h * 0.82f)
                 }
-                drawPath(heart, color = color, style = stroke)
+                drawPath(body1, color = color, style = stroke)
+                drawCircle(color = color, radius = w * 0.125f, center = Offset(w * 0.70f, h * 0.34f), style = stroke)
+                val body2 = Path().apply {
+                    moveTo(w * 0.62f, h * 0.58f)
+                    cubicTo(w * 0.78f, h * 0.58f, w * 0.88f, h * 0.66f, w * 0.88f, h * 0.82f)
+                }
+                drawPath(body2, color = color, style = stroke)
             }
             GameTab.BENS -> {
-                // Casa / Patrimônio
-                val roof = Path().apply {
-                    moveTo(w * 0.14f, h * 0.48f)
-                    lineTo(w * 0.50f, h * 0.18f)
-                    lineTo(w * 0.86f, h * 0.48f)
+                // Diamante / Patrimônio
+                val gem = Path().apply {
+                    moveTo(w * 0.24f, h * 0.22f)
+                    lineTo(w * 0.76f, h * 0.22f)
+                    lineTo(w * 0.90f, h * 0.44f)
+                    lineTo(w * 0.50f, h * 0.84f)
+                    lineTo(w * 0.10f, h * 0.44f)
+                    close()
                 }
-                drawPath(roof, color = color, style = stroke)
-                drawRoundRect(
+                drawPath(gem, color = color, style = stroke)
+                drawLine(
                     color = color,
-                    topLeft = Offset(w * 0.24f, h * 0.46f),
-                    size = Size(w * 0.52f, h * 0.38f),
-                    cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
-                    style = stroke
+                    start = Offset(w * 0.12f, h * 0.44f),
+                    end = Offset(w * 0.88f, h * 0.44f),
+                    strokeWidth = w * 0.085f,
+                    cap = StrokeCap.Round
                 )
             }
             GameTab.ATIVIDADES -> {
-                // Estrela / Spark de ações
-                val star = Path().apply {
-                    moveTo(w * 0.50f, h * 0.12f)
-                    lineTo(w * 0.60f, h * 0.40f)
-                    lineTo(w * 0.88f, h * 0.50f)
-                    lineTo(w * 0.60f, h * 0.60f)
-                    lineTo(w * 0.50f, h * 0.88f)
-                    lineTo(w * 0.40f, h * 0.60f)
-                    lineTo(w * 0.12f, h * 0.50f)
-                    lineTo(w * 0.40f, h * 0.40f)
+                // Sparkles (estrela principal + brilho lateral)
+                val bigStar = Path().apply {
+                    moveTo(w * 0.44f, h * 0.12f)
+                    quadraticTo(w * 0.46f, h * 0.44f, w * 0.78f, h * 0.48f)
+                    quadraticTo(w * 0.46f, h * 0.52f, w * 0.44f, h * 0.84f)
+                    quadraticTo(w * 0.42f, h * 0.52f, w * 0.10f, h * 0.48f)
+                    quadraticTo(w * 0.42f, h * 0.44f, w * 0.44f, h * 0.12f)
                     close()
                 }
-                drawPath(star, color = color, style = stroke)
+                drawPath(bigStar, color = color, style = stroke)
+                drawCircle(color = color, radius = w * 0.06f, center = Offset(w * 0.80f, h * 0.22f))
+                drawCircle(color = color, radius = w * 0.045f, center = Offset(w * 0.78f, h * 0.76f))
             }
         }
     }
