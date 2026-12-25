@@ -641,7 +641,7 @@ private fun OptionsGameScreen(
                 }
 
                 Text(
-                    text = "Vida Az · v1.2.0 · Liquid Glass Edition",
+                    text = "Vida Az · v1.2.1 · Liquid Glass Edition",
                     fontSize = 12.sp,
                     color = VidaColors.TextMuted,
                     textAlign = TextAlign.Center,
@@ -695,7 +695,7 @@ private fun BackChevronIcon(color: Color, size: Dp = 18.dp) {
 }
 
 // =========================================================================
-// TELA DE CRIAÇÃO DE PERSONAGEM (EDITORIAL LIQUID GLASS)
+// TELA DE CRIAÇÃO DE PERSONAGEM (LIMPA, NATIVA iOS + PREVIEW VIVO)
 // =========================================================================
 
 @Composable
@@ -711,16 +711,15 @@ private fun CharacterCreatorScreen(
     var city by remember { mutableStateOf(LifeEngine.CITIES.first()) }
     var talent by remember { mutableStateOf(StartingTalent.EQUILIBRADO) }
 
-    val infinite = rememberInfiniteTransition(label = "creator_float")
-    val floatY by infinite.animateFloat(
-        initialValue = -5f,
-        targetValue = 5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "emblem_float"
-    )
+    val initials = remember(name) {
+        name.trim().split(" ").filter { it.isNotBlank() }.take(2)
+            .joinToString("") { it.first().uppercase() }.ifBlank { "VZ" }
+    }
+
+    val previewHealth = (80 + if (talent == StartingTalent.ATLETA) 15 else 0).coerceAtMost(99)
+    val previewSmarts = (70 + if (talent == StartingTalent.GENIO) 15 else 0).coerceAtMost(99)
+    val previewLooks = (70 + if (talent == StartingTalent.CARISMATICO) 15 else 0).coerceAtMost(99)
+    val previewKarma = (60 + if (talent == StartingTalent.SORTUDO) 18 else 0).coerceAtMost(99)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -741,144 +740,105 @@ private fun CharacterCreatorScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Topo editorial discreto (mesmo estilo do WelcomeScreen do Finanças Az)
+            // Cabeçalho nativo estilo iOS (título à esquerda + botão aleatório à direita)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(Modifier.size(8.dp).background(VidaColors.Emerald, CircleShape))
-                    Text(
-                        text = "VIDA AZ",
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.6.sp,
-                        color = VidaColors.TextSecondary
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(VidaColors.Surface.copy(alpha = if (isDark) 0.72f else 0.88f))
-                        .border(0.8.dp, VidaColors.GlassBorderSubtle, CircleShape)
-                        .padding(horizontal = 12.dp, vertical = 5.dp)
-                ) {
-                    Text(
-                        text = "Liquid Glass",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = VidaColors.TextSecondary
-                    )
-                }
-            }
-
-            // Hero flutuante com anéis orbitais + emblema Squircle + pílulas flutuantes
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(152.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.size(148.dp)) {
-                    drawCircle(
-                        color = (if (isDark) Color.White else accent).copy(alpha = 0.08f),
-                        radius = size.minDimension * 0.48f,
-                        style = Stroke(width = 1.2.dp.toPx())
-                    )
-                    drawCircle(
-                        color = (if (isDark) Color.White else Color(0xFF10B981)).copy(alpha = 0.13f),
-                        radius = size.minDimension * 0.34f,
-                        style = Stroke(width = 1.dp.toPx())
-                    )
-                }
-
-                // Emblema Squircle Vz com reflexo superior de lente
-                Box(
-                    modifier = Modifier
-                        .offset(y = floatY.dp)
-                        .size(82.dp)
-                        .clip(RoundedCornerShape(23.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFF0A84FF), Color(0xFF0EA5E9), Color(0xFF10B981))
-                            )
-                        )
-                        .border(
-                            1.5.dp,
-                            Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.78f), Color.White.copy(alpha = 0.14f))
-                            ),
-                            RoundedCornerShape(23.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawOval(
-                            brush = Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.34f), Color.Transparent)
-                            ),
-                            topLeft = Offset(size.width * 0.08f, -size.height * 0.12f),
-                            size = Size(size.width * 0.84f, size.height * 0.52f)
-                        )
-                    }
-                    Text(
-                        text = "Vz",
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = (-1.4).sp,
-                        color = Color.White
-                    )
-                }
-
-                CreatorBadgePill(
-                    label = "Escolhas",
-                    accent = VidaColors.Emerald,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .offset(x = 12.dp, y = (12f - floatY * 0.6f).dp)
-                )
-                CreatorBadgePill(
-                    label = "Legado",
-                    accent = VidaColors.Accent,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = (-12).dp, y = (-10f + floatY * 0.6f).dp)
-                )
-            }
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Crie sua história.",
+                    text = "Nova Vida",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.9).sp,
+                    letterSpacing = (-0.7).sp,
                     color = VidaColors.TextPrimary
                 )
-                Text(
-                    text = "Personalize quem você será do nascimento ao legado.",
-                    fontSize = 13.5.sp,
-                    color = VidaColors.TextSecondary,
-                    textAlign = TextAlign.Center
-                )
+                LiquidGlassButton(
+                    onClick = {
+                        gender = Gender.entries.random()
+                        name = LifeEngine.randomName(gender)
+                        city = LifeEngine.CITIES.random()
+                        talent = StartingTalent.entries.random()
+                    },
+                    backdrop = heroBackdrop,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)
+                ) {
+                    Text("Aleatório", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextPrimary)
+                }
             }
 
-            // Card principal de configuração do personagem
+            // Cartão de Certidão / Preview vivo do personagem
             LiquidGlassSurface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(26.dp),
+                contentPadding = PaddingValues(18.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(58.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(talent.accent.copy(alpha = 0.85f), accent.copy(alpha = 0.85f))
+                                    )
+                                )
+                                .border(1.5.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = initials,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = name.ifBlank { "Sem nome" },
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VidaColors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${gender.label} · $city · ${talent.label}",
+                                fontSize = 12.5.sp,
+                                color = VidaColors.TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = VidaColors.GlassBorderSubtle)
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatBar("Saúde", previewHealth, VidaColors.Coral, Modifier.weight(1f))
+                        StatBar("Inteligência", previewSmarts, VidaColors.Accent, Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatBar("Aparência", previewLooks, VidaColors.Pink, Modifier.weight(1f))
+                        StatBar("Karma", previewKarma, VidaColors.Emerald, Modifier.weight(1f))
+                    }
+                }
+            }
+
+            // Grupo 1: Nome & Gênero (estilo iOS Settings)
+            LiquidGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
                 contentPadding = PaddingValues(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("IDENTIDADE", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp, color = VidaColors.TextMuted)
-
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -886,52 +846,80 @@ private fun CharacterCreatorScreen(
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Nome completo", fontSize = 12.sp) },
+                            placeholder = { Text("Nome do personagem", color = VidaColors.TextMuted) },
                             singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = VidaColors.TextPrimary,
                                 unfocusedTextColor = VidaColors.TextPrimary,
                                 focusedBorderColor = VidaColors.Accent,
-                                unfocusedBorderColor = VidaColors.GlassBorder
+                                unfocusedBorderColor = VidaColors.GlassBorderSubtle
                             ),
                             modifier = Modifier.weight(1f)
                         )
                         LiquidGlassButton(
                             onClick = { name = LifeEngine.randomName(gender) },
                             backdrop = heroBackdrop,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 15.dp)
                         ) {
-                            Text("Sortear", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextPrimary)
+                            Text("Outro", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextPrimary)
                         }
                     }
 
-                    Text("Gênero", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextSecondary)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Segmented Control estilo iOS para Gênero
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(CircleShape)
+                            .background(if (isDark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f))
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
                         Gender.entries.forEach { g ->
                             val sel = gender == g
-                            LiquidGlassButton(
-                                onClick = {
-                                    gender = g
-                                    name = LifeEngine.randomName(g)
-                                },
-                                backdrop = heroBackdrop,
-                                isActive = sel,
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(vertical = 10.dp)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (sel) (if (isDark) Color.White.copy(alpha = 0.16f) else Color.White)
+                                        else Color.Transparent
+                                    )
+                                    .clickable {
+                                        gender = g
+                                        name = LifeEngine.randomName(g)
+                                    }
+                                    .padding(vertical = 9.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = g.label,
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (sel) VidaColors.ActiveText else VidaColors.TextSecondary,
+                                    color = if (sel) VidaColors.TextPrimary else VidaColors.TextSecondary,
                                     maxLines = 1
                                 )
                             }
                         }
                     }
+                }
+            }
 
-                    Text("Talento inicial", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextSecondary)
+            // Grupo 2: Talento & Cidade
+            LiquidGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Talento", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextPrimary)
+                        Text(talent.desc, fontSize = 11.5.sp, color = talent.accent, fontWeight = FontWeight.Medium)
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -940,21 +928,27 @@ private fun CharacterCreatorScreen(
                     ) {
                         StartingTalent.entries.forEach { t ->
                             val sel = talent == t
-                            Column(
+                            Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(if (sel) t.accent.copy(alpha = 0.22f) else VidaColors.SurfaceElevated.copy(alpha = 0.55f))
-                                    .border(1.dp, if (sel) t.accent else VidaColors.GlassBorderSubtle, RoundedCornerShape(16.dp))
+                                    .clip(CircleShape)
+                                    .background(if (sel) t.accent.copy(alpha = 0.22f) else Color.Transparent)
+                                    .border(1.dp, if (sel) t.accent else VidaColors.GlassBorderSubtle, CircleShape)
                                     .clickable { talent = t }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                                    .padding(horizontal = 13.dp, vertical = 7.dp)
                             ) {
-                                Text(t.label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (sel) t.accent else VidaColors.TextPrimary)
-                                Text(t.desc, fontSize = 10.5.sp, color = VidaColors.TextMuted)
+                                Text(
+                                    text = t.label,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (sel) t.accent else VidaColors.TextSecondary
+                                )
                             }
                         }
                     }
 
-                    Text("Cidade natal", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextSecondary)
+                    HorizontalDivider(color = VidaColors.GlassBorderSubtle)
+
+                    Text("Cidade natal", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextPrimary)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -966,16 +960,16 @@ private fun CharacterCreatorScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(if (sel) VidaColors.Accent.copy(alpha = 0.22f) else VidaColors.SurfaceElevated.copy(alpha = 0.55f))
-                                    .border(1.dp, if (sel) VidaColors.Accent else VidaColors.GlassBorderSubtle, CircleShape)
+                                    .background(if (sel) accent.copy(alpha = 0.22f) else Color.Transparent)
+                                    .border(1.dp, if (sel) accent else VidaColors.GlassBorderSubtle, CircleShape)
                                     .clickable { city = c }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                                    .padding(horizontal = 13.dp, vertical = 7.dp)
                             ) {
                                 Text(
                                     text = c,
                                     fontSize = 12.sp,
                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (sel) VidaColors.Accent else VidaColors.TextSecondary
+                                    color = if (sel) accent else VidaColors.TextSecondary
                                 )
                             }
                         }
@@ -983,68 +977,27 @@ private fun CharacterCreatorScreen(
                 }
             }
 
-            // Botões de início Liquid Glass
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                LiquidGlassButton(
-                    onClick = { onStartLife(name, gender, city, talent) },
-                    backdrop = heroBackdrop,
-                    isActive = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                ) {
-                    Text(
-                        text = "Iniciar Nova Vida",
-                        fontSize = 15.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = VidaColors.ActiveText
-                    )
-                }
+            Spacer(Modifier.weight(1f, fill = false))
 
-                LiquidGlassButton(
-                    onClick = {
-                        val rGender = Gender.entries.random()
-                        val rName = LifeEngine.randomName(rGender)
-                        val rCity = LifeEngine.CITIES.random()
-                        val rTalent = StartingTalent.entries.random()
-                        onStartLife(rName, rGender, rCity, rTalent)
-                    },
-                    backdrop = heroBackdrop,
-                    isActive = false,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                ) {
-                    Text(
-                        text = "Surpreenda-me (Vida Aleatória)",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = VidaColors.TextPrimary
-                    )
-                }
+            // CTA único, limpo e dinâmico
+            LiquidGlassButton(
+                onClick = { onStartLife(name, gender, city, talent) },
+                backdrop = heroBackdrop,
+                isActive = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+            ) {
+                Text(
+                    text = "Nascer em $city",
+                    fontSize = 15.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = VidaColors.ActiveText
+                )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
         }
-    }
-}
-
-@Composable
-private fun CreatorBadgePill(label: String, accent: Color, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(VidaColors.Surface.copy(alpha = if (VidaColors.IsDark) 0.78f else 0.90f))
-            .border(0.8.dp, VidaColors.GlassBorderSubtle, CircleShape)
-            .padding(horizontal = 11.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(Modifier.size(7.dp).background(accent, CircleShape))
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.TextPrimary)
     }
 }
 

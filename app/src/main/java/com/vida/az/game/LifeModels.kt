@@ -7,7 +7,7 @@ import java.util.Locale
 enum class GameTab(val label: String) {
     VIDA("Vida"),
     CARREIRA("Carreira"),
-    RELACOES("Relações"),
+    RELACOES("Social"),
     BENS("Bens"),
     ATIVIDADES("Ações")
 }

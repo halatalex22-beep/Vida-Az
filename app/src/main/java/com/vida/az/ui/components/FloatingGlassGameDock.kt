@@ -80,9 +80,9 @@ fun FloatingGlassGameDock(
 
     val accentColor = VidaColors.Accent
     val containerColor = if (isLightTheme) {
-        Color(0xFFFFFFFF).copy(alpha = 0.54f)
+        Color(0xFFFFFFFF).copy(alpha = 0.66f)
     } else {
-        Color(0xFF14161D).copy(alpha = 0.42f)
+        Color(0xFF14161D).copy(alpha = 0.44f)
     }
     val baseIconColor = if (isLightTheme) Color(0xFF1C202B) else Color.White.copy(alpha = 0.84f)
 
@@ -93,7 +93,7 @@ fun FloatingGlassGameDock(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Cápsula principal de navegação (esquerda)
@@ -128,7 +128,7 @@ fun FloatingGlassGameDock(
                     valueRange = 0f..(tabsCount - 1).toFloat(),
                     visibilityThreshold = 0.001f,
                     initialScale = 1f,
-                    pressedScale = 78f / 56f,
+                    pressedScale = 74f / 54f,
                     onDragStarted = {},
                     onDragStopped = {
                         val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
@@ -215,24 +215,24 @@ fun FloatingGlassGameDock(
                             vibrancy()
                             blur(12f.dp.toPx())
                             lens(
-                                refractionHeight = 24f.dp.toPx(),
-                                refractionAmount = 24f.dp.toPx(),
+                                refractionHeight = 22f.dp.toPx(),
+                                refractionAmount = 22f.dp.toPx(),
                                 depthEffect = true
                             )
                         },
                         highlight = { Highlight.Default.copy(alpha = if (isLightTheme) 0.95f else 0.85f) },
-                        shadow = { Shadow(radius = 22f.dp, alpha = if (isLightTheme) 0.16f else 0.45f) },
-                        innerShadow = { InnerShadow(radius = 8f.dp, alpha = if (isLightTheme) 0.08f else 0.20f) },
+                        shadow = { Shadow(radius = 22f.dp, alpha = if (isLightTheme) 0.24f else 0.45f) },
+                        innerShadow = { InnerShadow(radius = 8f.dp, alpha = if (isLightTheme) 0.12f else 0.20f) },
                         layerBlock = {
                             val progress = dampedDragAnimation.pressProgress
-                            val scale = lerp(1f, 1f + 12f.dp.toPx() / size.width.coerceAtLeast(1f), progress)
+                            val scale = lerp(1f, 1f + 10f.dp.toPx() / size.width.coerceAtLeast(1f), progress)
                             scaleX = scale
                             scaleY = scale
                         },
                         onDrawSurface = { drawRect(containerColor) }
                     )
                     .then(interactiveHighlight.modifier)
-                    .height(68f.dp)
+                    .height(62f.dp)
                     .fillMaxWidth()
                     .padding(4f.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -241,7 +241,7 @@ fun FloatingGlassGameDock(
 
             // 2. Camada oculta com ícones na cor de destaque (amostrada pela lente)
             CompositionLocalProvider(
-                LocalGameTabScale provides { lerp(1f, 1.20f, dampedDragAnimation.pressProgress) }
+                LocalGameTabScale provides { lerp(1f, 1.18f, dampedDragAnimation.pressProgress) }
             ) {
                 Row(
                     Modifier
@@ -256,7 +256,7 @@ fun FloatingGlassGameDock(
                                 val progress = dampedDragAnimation.pressProgress
                                 vibrancy()
                                 blur(12f.dp.toPx())
-                                lens(22f.dp.toPx() * progress, 22f.dp.toPx() * progress)
+                                lens(20f.dp.toPx() * progress, 20f.dp.toPx() * progress)
                             },
                             highlight = {
                                 val progress = dampedDragAnimation.pressProgress
@@ -265,7 +265,7 @@ fun FloatingGlassGameDock(
                             onDrawSurface = { drawRect(containerColor) }
                         )
                         .then(interactiveHighlight.modifier)
-                        .height(60f.dp)
+                        .height(52f.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 4f.dp)
                         .graphicsLayer(colorFilter = ColorFilter.tint(accentColor)),
@@ -290,10 +290,10 @@ fun FloatingGlassGameDock(
                         shape = { Capsule() },
                         effects = {
                             val progress = dampedDragAnimation.pressProgress
-                            val factor = lerp(0.58f, 1.08f, progress)
+                            val factor = lerp(0.55f, 1.05f, progress)
                             lens(
-                                refractionHeight = 11f.dp.toPx() * factor,
-                                refractionAmount = 16f.dp.toPx() * factor,
+                                refractionHeight = 10f.dp.toPx() * factor,
+                                refractionAmount = 14f.dp.toPx() * factor,
                                 depthEffect = true,
                                 chromaticAberration = true
                             )
@@ -304,13 +304,13 @@ fun FloatingGlassGameDock(
                         },
                         shadow = {
                             val progress = dampedDragAnimation.pressProgress
-                            Shadow(radius = 16f.dp, alpha = lerp(0.24f, 0.9f, progress))
+                            Shadow(radius = 14f.dp, alpha = lerp(0.22f, 0.85f, progress))
                         },
                         innerShadow = {
                             val progress = dampedDragAnimation.pressProgress
                             InnerShadow(
-                                radius = 9f.dp * lerp(0.55f, 1f, progress),
-                                alpha = lerp(0.28f, 1f, progress)
+                                radius = 8f.dp * lerp(0.55f, 1f, progress),
+                                alpha = lerp(0.26f, 0.95f, progress)
                             )
                         },
                         layerBlock = {
@@ -323,14 +323,14 @@ fun FloatingGlassGameDock(
                         onDrawSurface = {
                             val progress = dampedDragAnimation.pressProgress
                             drawRect(
-                                if (isLightTheme) Color.Black.copy(alpha = 0.06f)
+                                if (isLightTheme) Color.Black.copy(alpha = 0.05f)
                                 else Color.White.copy(alpha = 0.12f),
                                 alpha = 1f - progress * 0.72f
                             )
-                            drawRect(accentColor.copy(alpha = 0.07f * (1f - progress)))
+                            drawRect(accentColor.copy(alpha = 0.08f * (1f - progress)))
                         }
                     )
-                    .height(60f.dp)
+                    .height(52f.dp)
                     .fillMaxWidth(1f / tabsCount)
             )
         }
@@ -362,14 +362,14 @@ private fun DetachedAdvanceYearGlassButton(
         InteractiveHighlight(animationScope = animationScope)
     }
     val surfaceColor = if (isLightTheme) {
-        Color(0xFFFFFFFF).copy(alpha = 0.54f)
+        Color(0xFFFFFFFF).copy(alpha = 0.66f)
     } else {
-        Color(0xFF14161D).copy(alpha = 0.42f)
+        Color(0xFF14161D).copy(alpha = 0.44f)
     }
 
     Box(
         modifier = Modifier
-            .size(68.dp)
+            .size(62.dp)
             .drawBackdrop(
                 backdrop = backdrop,
                 shape = { Capsule() },
@@ -377,15 +377,15 @@ private fun DetachedAdvanceYearGlassButton(
                     vibrancy()
                     blur(12f.dp.toPx())
                     lens(
-                        refractionHeight = 20f.dp.toPx(),
-                        refractionAmount = 26f.dp.toPx(),
+                        refractionHeight = 18f.dp.toPx(),
+                        refractionAmount = 24f.dp.toPx(),
                         depthEffect = true,
                         chromaticAberration = true
                     )
                 },
                 highlight = { Highlight.Default.copy(alpha = if (isLightTheme) 0.95f else 0.88f) },
-                shadow = { Shadow(radius = 22f.dp, alpha = if (isLightTheme) 0.16f else 0.45f) },
-                innerShadow = { InnerShadow(radius = 8f.dp, alpha = if (isLightTheme) 0.08f else 0.22f) },
+                shadow = { Shadow(radius = 22f.dp, alpha = if (isLightTheme) 0.24f else 0.45f) },
+                innerShadow = { InnerShadow(radius = 8f.dp, alpha = if (isLightTheme) 0.12f else 0.22f) },
                 layerBlock = {
                     val progress = interactiveHighlight.pressProgress
                     val offset = interactiveHighlight.offset
@@ -460,14 +460,14 @@ private fun RowScope.GameLiquidTabCell(
             }
             .weight(1f)
             .fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        GameTabIcon(tab = tab, color = color, modifier = Modifier.size(24.dp))
+        GameTabIcon(tab = tab, color = color, modifier = Modifier.size(22.dp))
         Text(
             text = tab.label,
             color = color,
-            fontSize = 10.sp,
+            fontSize = 9.5.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Clip
