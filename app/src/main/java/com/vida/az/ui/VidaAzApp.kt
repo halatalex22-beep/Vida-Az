@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 private enum class GameScreen {
     CREATOR,
     MAIN,
+    PROFILE,
     OPTIONS
 }
 
@@ -92,7 +93,7 @@ fun VidaAzApp(
     var activeModal by remember { mutableStateOf<LifeEventModal?>(null) }
     var toastMsg by remember { mutableStateOf<String?>(null) }
 
-    BackHandler(enabled = currentScreen == GameScreen.OPTIONS) {
+    BackHandler(enabled = currentScreen == GameScreen.OPTIONS || currentScreen == GameScreen.PROFILE) {
         currentScreen = GameScreen.MAIN
     }
 
@@ -138,7 +139,7 @@ fun VidaAzApp(
             AnimatedContent(
                 targetState = currentScreen,
                 transitionSpec = {
-                    val isBack = targetState == GameScreen.MAIN && initialState == GameScreen.OPTIONS
+                    val isBack = targetState == GameScreen.MAIN && (initialState == GameScreen.OPTIONS || initialState == GameScreen.PROFILE)
                     if (isBack) {
                         (slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 4 } + fadeIn(tween(220)))
                             .togetherWith(slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 3 } + fadeOut(tween(180)))
@@ -156,6 +157,22 @@ fun VidaAzApp(
                                 launchNewLife(name, gender, city, talent)
                             }
                         )
+                    }
+
+                    GameScreen.PROFILE -> {
+                        val currentLife = life
+                        if (currentLife == null) {
+                            LaunchedEffect(Unit) { currentScreen = GameScreen.CREATOR }
+                        } else {
+                            CharacterProfileScreen(
+                                state = currentLife,
+                                onPerformActivity = { actId ->
+                                    val (n, msg) = LifeEngine.performActivity(currentLife, actId)
+                                    updateLife(n, msg)
+                                },
+                                onBack = { currentScreen = GameScreen.MAIN }
+                            )
+                        }
                     }
 
                     GameScreen.OPTIONS -> {
@@ -241,9 +258,12 @@ fun VidaAzApp(
                                                 }
                                             }
 
-                                            // Hero Card de Status do Personagem
+                                            // Hero Card de Perfil do Personagem (toque abre Perfil completo!)
                                             item(key = "hero_card") {
-                                                CharacterHeroCard(state = currentLife)
+                                                CharacterHeroCard(
+                                                    state = currentLife,
+                                                    onOpenProfile = { currentScreen = GameScreen.PROFILE }
+                                                )
                                             }
 
                                             // Conteúdo da aba com animação direcional fluida ao trocar de aba!
@@ -266,7 +286,15 @@ fun VidaAzApp(
                                                 ) { tab ->
                                                     when (tab) {
                                                         GameTab.VIDA -> {
-                                                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                                                // Ações rápidas do ano em 1 toque
+                                                                QuickActivitiesStrip(
+                                                                    state = currentLife,
+                                                                    onPerformActivity = { actId ->
+                                                                        val (n, msg) = LifeEngine.performActivity(currentLife, actId)
+                                                                        updateLife(n, msg)
+                                                                    }
+                                                                )
                                                                 SectionHeading("LINHA DO TEMPO")
                                                                 currentLife.logs.take(80).forEach { log ->
                                                                     TimelineEventCard(log = log)
@@ -335,16 +363,6 @@ fun VidaAzApp(
                                                                 },
                                                                 onSellAsset = { id ->
                                                                     val (n, msg) = LifeEngine.sellAsset(currentLife, id)
-                                                                    updateLife(n, msg)
-                                                                }
-                                                            )
-                                                        }
-
-                                                        GameTab.ATIVIDADES -> {
-                                                            ActivitiesTabContent(
-                                                                state = currentLife,
-                                                                onPerformActivity = { actId ->
-                                                                    val (n, msg) = LifeEngine.performActivity(currentLife, actId)
                                                                     updateLife(n, msg)
                                                                 }
                                                             )
@@ -641,7 +659,7 @@ private fun OptionsGameScreen(
                 }
 
                 Text(
-                    text = "Vida Az · v1.2.1 · Liquid Glass Edition",
+                    text = "Vida Az · v1.3.0 · Liquid Glass Edition",
                     fontSize = 12.sp,
                     color = VidaColors.TextMuted,
                     textAlign = TextAlign.Center,
@@ -1002,52 +1020,86 @@ private fun CharacterCreatorScreen(
 }
 
 // =========================================================================
-// HERO CARD + TIMELINE
+// HERO CARD DE PERFIL + TELA DE PERFIL + AÇÕES RÁPIDAS + TIMELINE
 // =========================================================================
 
 @Composable
-private fun CharacterHeroCard(state: LifeState) {
+private fun CharacterHeroCard(
+    state: LifeState,
+    onOpenProfile: () -> Unit
+) {
+    val accent = VidaColors.Accent
+    val initials = remember(state.name) {
+        state.name.trim().split(" ").filter { it.isNotBlank() }.take(2)
+            .joinToString("") { it.first().uppercase() }.ifBlank { "VZ" }
+    }
+
     LiquidGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .clickable(onClick = onOpenProfile),
         shape = RoundedCornerShape(28.dp),
         contentPadding = PaddingValues(18.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                // Avatar circular de Perfil integrado ao card!
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                listOf(accent, Color(0xFF10B981))
+                            )
+                        )
+                        .border(1.5.dp, Color.White.copy(alpha = 0.42f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = initials,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
                         Text(
                             text = state.name,
-                            fontSize = 20.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = VidaColors.TextPrimary,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(VidaColors.Accent.copy(alpha = 0.20f))
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                .background(accent.copy(alpha = 0.18f))
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = "${state.age} anos",
-                                fontSize = 11.sp,
+                                text = "${state.age}a",
+                                fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = VidaColors.Accent
+                                color = accent
                             )
                         }
                     }
                     Text(
                         text = "${state.statusSubtitle} · ${state.city}",
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         color = VidaColors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1057,14 +1109,15 @@ private fun CharacterHeroCard(state: LifeState) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = formatMoneyBRL(state.money, compact = true),
-                        fontSize = 18.sp,
+                        fontSize = 16.5.sp,
                         fontWeight = FontWeight.Black,
                         color = if (state.money >= 0) VidaColors.Emerald else VidaColors.Coral
                     )
                     Text(
-                        text = "Patr. ${formatMoneyBRL(state.netWorth, compact = true)}",
+                        text = "Perfil ›",
                         fontSize = 11.sp,
-                        color = VidaColors.TextMuted
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent
                     )
                 }
             }
@@ -1085,8 +1138,200 @@ private fun CharacterHeroCard(state: LifeState) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("Karma: ${state.karma}%", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = VidaColors.Emerald)
-                Text("Geração ${state.generation}", fontSize = 11.sp, color = VidaColors.TextMuted)
+                Text("Patr. ${formatMoneyBRL(state.netWorth, compact = true)} · Gen ${state.generation}", fontSize = 11.sp, color = VidaColors.TextMuted)
             }
+        }
+    }
+}
+
+@Composable
+private fun QuickActivitiesStrip(
+    state: LifeState,
+    onPerformActivity: (String) -> Unit
+) {
+    val quickItems = listOf(
+        "gym" to "Academia",
+        "read" to "Ler",
+        "meditate" to "Meditar",
+        "doctor" to "Médico",
+        "style" to "Visual",
+        "charity" to "Caridade",
+        "lottery" to "Loteria"
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        quickItems.forEach { (id, label) ->
+            val done = id in state.actionsDoneThisYear
+            LiquidGlassButton(
+                onClick = { onPerformActivity(id) },
+                isActive = false,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)
+            ) {
+                Text(
+                    text = if (done) "$label ✓" else label,
+                    fontSize = 12.sp,
+                    fontWeight = if (done) FontWeight.Medium else FontWeight.SemiBold,
+                    color = if (done) VidaColors.Emerald else VidaColors.TextPrimary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CharacterProfileScreen(
+    state: LifeState,
+    onPerformActivity: (String) -> Unit,
+    onBack: () -> Unit
+) {
+    val pageBackdrop = rememberLayerBackdrop()
+    val scrollState = rememberScrollState()
+    val isDark = VidaColors.IsDark
+    val accent = VidaColors.Accent
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    val initials = remember(state.name) {
+        state.name.trim().split(" ").filter { it.isNotBlank() }.take(2)
+            .joinToString("") { it.first().uppercase() }.ifBlank { "VZ" }
+    }
+    val partner = state.people.firstOrNull { it.alive && (it.relation == RelationType.CONJUGE || it.relation == RelationType.NAMORO) }
+    val maritalStatus = when (partner?.relation) {
+        RelationType.CONJUGE -> "Casado(a) com ${partner.name}"
+        RelationType.NAMORO -> "Namorando ${partner.name}"
+        else -> "Solteiro(a)"
+    }
+    val childrenCount = state.people.count { it.relation == RelationType.FILHO && it.alive }
+    val (medalTitle, medalDesc) = LifeEngine.legacyMedal(state)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .layerBackdrop(pageBackdrop)
+        ) {
+            AmbientGlassBackground(
+                isDark = isDark,
+                accentColor = accent,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Spacer(Modifier.height(topInset + 14.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .padding(start = 58.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        text = "Perfil",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = VidaColors.TextPrimary
+                    )
+                }
+
+                // Cartão Principal de Identidade
+                LiquidGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(28.dp),
+                    contentPadding = PaddingValues(20.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(82.dp)
+                                .clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(accent, Color(0xFF10B981))))
+                                .border(2.dp, Color.White.copy(alpha = 0.45f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(initials, fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+                        }
+                        Text(state.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = VidaColors.TextPrimary)
+                        Text(
+                            "${state.age} anos · ${state.gender.label} · ${state.city}",
+                            fontSize = 13.sp,
+                            color = VidaColors.TextSecondary
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(accent.copy(alpha = 0.16f))
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                        ) {
+                            Text("$medalTitle · ${state.generation}ª geração", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = accent)
+                        }
+                        Text(medalDesc, fontSize = 12.sp, color = VidaColors.TextMuted, textAlign = TextAlign.Center)
+                    }
+                }
+
+                // Atributos completos
+                SectionHeading("ATRIBUTOS")
+                LiquidGlassSurface(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatBar("Saúde", state.health, VidaColors.Coral)
+                        StatBar("Felicidade", state.happiness, VidaColors.Amber)
+                        StatBar("Inteligência", state.smarts, VidaColors.Accent)
+                        StatBar("Aparência", state.looks, VidaColors.Pink)
+                        StatBar("Karma", state.karma, VidaColors.Emerald)
+                    }
+                }
+
+                // Dossiê Pessoal
+                SectionHeading("DOSSIÊ PESSOAL")
+                LiquidGlassSurface(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SummaryLine("Estado civil", maritalStatus)
+                        SummaryLine("Filhos", if (childrenCount == 0) "Nenhum" else "$childrenCount filho(s)")
+                        SummaryLine("Escolaridade", state.completedMajor?.label ?: state.education.label)
+                        SummaryLine("Ocupação", state.jobTitle ?: if (state.ownsBusiness) "CEO · ${state.businessName}" else "—")
+                        HorizontalDivider(color = VidaColors.GlassBorderSubtle)
+                        SummaryLine("Dinheiro em conta", formatMoneyBRL(state.money))
+                        SummaryLine("Investimentos", formatMoneyBRL(state.totalInvestments))
+                        SummaryLine("Patrimônio total", formatMoneyBRL(state.netWorth))
+                        SummaryLine("Pico patrimonial", formatMoneyBRL(state.maxNetWorth))
+                    }
+                }
+
+                // Atividades detalhadas do ano
+                ActivitiesTabContent(
+                    state = state,
+                    onPerformActivity = onPerformActivity
+                )
+
+                Spacer(Modifier.height(bottomInset + 32.dp))
+            }
+        }
+
+        // Botão voltar flutuante Liquid Glass "<"
+        LiquidGlassButton(
+            onClick = onBack,
+            backdrop = pageBackdrop,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(start = 16.dp, top = 14.dp)
+                .size(46.dp),
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            BackChevronIcon(color = VidaColors.TextPrimary, size = 19.dp)
         }
     }
 }

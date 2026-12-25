@@ -232,7 +232,7 @@ fun FloatingGlassGameDock(
                         onDrawSurface = { drawRect(containerColor) }
                     )
                     .then(interactiveHighlight.modifier)
-                    .height(62f.dp)
+                    .height(64f.dp)
                     .fillMaxWidth()
                     .padding(4f.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -241,7 +241,7 @@ fun FloatingGlassGameDock(
 
             // 2. Camada oculta com ícones na cor de destaque (amostrada pela lente)
             CompositionLocalProvider(
-                LocalGameTabScale provides { lerp(1f, 1.18f, dampedDragAnimation.pressProgress) }
+                LocalGameTabScale provides { lerp(1f, 1.20f, dampedDragAnimation.pressProgress) }
             ) {
                 Row(
                     Modifier
@@ -256,7 +256,7 @@ fun FloatingGlassGameDock(
                                 val progress = dampedDragAnimation.pressProgress
                                 vibrancy()
                                 blur(12f.dp.toPx())
-                                lens(20f.dp.toPx() * progress, 20f.dp.toPx() * progress)
+                                lens(22f.dp.toPx() * progress, 22f.dp.toPx() * progress)
                             },
                             highlight = {
                                 val progress = dampedDragAnimation.pressProgress
@@ -265,7 +265,7 @@ fun FloatingGlassGameDock(
                             onDrawSurface = { drawRect(containerColor) }
                         )
                         .then(interactiveHighlight.modifier)
-                        .height(52f.dp)
+                        .height(56f.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 4f.dp)
                         .graphicsLayer(colorFilter = ColorFilter.tint(accentColor)),
@@ -290,10 +290,10 @@ fun FloatingGlassGameDock(
                         shape = { Capsule() },
                         effects = {
                             val progress = dampedDragAnimation.pressProgress
-                            val factor = lerp(0.55f, 1.05f, progress)
+                            val factor = lerp(0.58f, 1.08f, progress)
                             lens(
-                                refractionHeight = 10f.dp.toPx() * factor,
-                                refractionAmount = 14f.dp.toPx() * factor,
+                                refractionHeight = 11f.dp.toPx() * factor,
+                                refractionAmount = 16f.dp.toPx() * factor,
                                 depthEffect = true,
                                 chromaticAberration = true
                             )
@@ -304,13 +304,13 @@ fun FloatingGlassGameDock(
                         },
                         shadow = {
                             val progress = dampedDragAnimation.pressProgress
-                            Shadow(radius = 14f.dp, alpha = lerp(0.22f, 0.85f, progress))
+                            Shadow(radius = 16f.dp, alpha = lerp(0.24f, 0.9f, progress))
                         },
                         innerShadow = {
                             val progress = dampedDragAnimation.pressProgress
                             InnerShadow(
-                                radius = 8f.dp * lerp(0.55f, 1f, progress),
-                                alpha = lerp(0.26f, 0.95f, progress)
+                                radius = 9f.dp * lerp(0.55f, 1f, progress),
+                                alpha = lerp(0.28f, 1f, progress)
                             )
                         },
                         layerBlock = {
@@ -330,7 +330,7 @@ fun FloatingGlassGameDock(
                             drawRect(accentColor.copy(alpha = 0.08f * (1f - progress)))
                         }
                     )
-                    .height(52f.dp)
+                    .height(56f.dp)
                     .fillMaxWidth(1f / tabsCount)
             )
         }
@@ -369,7 +369,7 @@ private fun DetachedAdvanceYearGlassButton(
 
     Box(
         modifier = Modifier
-            .size(62.dp)
+            .size(64.dp)
             .drawBackdrop(
                 backdrop = backdrop,
                 shape = { Capsule() },
@@ -377,8 +377,8 @@ private fun DetachedAdvanceYearGlassButton(
                     vibrancy()
                     blur(12f.dp.toPx())
                     lens(
-                        refractionHeight = 18f.dp.toPx(),
-                        refractionAmount = 24f.dp.toPx(),
+                        refractionHeight = 20f.dp.toPx(),
+                        refractionAmount = 26f.dp.toPx(),
                         depthEffect = true,
                         chromaticAberration = true
                     )
@@ -420,14 +420,14 @@ private fun DetachedAdvanceYearGlassButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "+1",
-                fontSize = 20.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Black,
                 color = accentColor,
-                lineHeight = 20.sp
+                lineHeight = 19.sp
             )
             Text(
                 text = "ANO",
-                fontSize = 9.5.sp,
+                fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.7.sp,
                 color = if (isLightTheme) Color(0xFF1C202B) else Color.White.copy(alpha = 0.88f),
@@ -460,14 +460,14 @@ private fun RowScope.GameLiquidTabCell(
             }
             .weight(1f)
             .fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         GameTabIcon(tab = tab, color = color, modifier = Modifier.size(22.dp))
         Text(
             text = tab.label,
             color = color,
-            fontSize = 9.5.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Clip
@@ -487,7 +487,6 @@ private fun GameTabIcon(
         val stroke = Stroke(width = w * 0.105f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (tab) {
             GameTab.VIDA -> {
-                // Ampulheta / Linha da Vida moderna (círculo + pulso interno)
                 drawCircle(
                     color = color,
                     radius = w * 0.40f,
@@ -505,7 +504,6 @@ private fun GameTabIcon(
                 drawPath(pulse, color = color, style = stroke)
             }
             GameTab.CARREIRA -> {
-                // Maleta executiva com fecho central
                 drawRoundRect(
                     color = color,
                     topLeft = Offset(w * 0.12f, h * 0.30f),
@@ -530,7 +528,6 @@ private fun GameTabIcon(
                 drawCircle(color = color, radius = w * 0.055f, center = Offset(w * 0.50f, h * 0.54f))
             }
             GameTab.RELACOES -> {
-                // Duas pessoas / Relações sociais
                 drawCircle(color = color, radius = w * 0.15f, center = Offset(w * 0.36f, h * 0.30f), style = stroke)
                 val body1 = Path().apply {
                     moveTo(w * 0.12f, h * 0.82f)
@@ -545,7 +542,6 @@ private fun GameTabIcon(
                 drawPath(body2, color = color, style = stroke)
             }
             GameTab.BENS -> {
-                // Diamante / Patrimônio
                 val gem = Path().apply {
                     moveTo(w * 0.24f, h * 0.22f)
                     lineTo(w * 0.76f, h * 0.22f)
@@ -562,20 +558,6 @@ private fun GameTabIcon(
                     strokeWidth = w * 0.085f,
                     cap = StrokeCap.Round
                 )
-            }
-            GameTab.ATIVIDADES -> {
-                // Sparkles (estrela principal + brilho lateral)
-                val bigStar = Path().apply {
-                    moveTo(w * 0.44f, h * 0.12f)
-                    quadraticTo(w * 0.46f, h * 0.44f, w * 0.78f, h * 0.48f)
-                    quadraticTo(w * 0.46f, h * 0.52f, w * 0.44f, h * 0.84f)
-                    quadraticTo(w * 0.42f, h * 0.52f, w * 0.10f, h * 0.48f)
-                    quadraticTo(w * 0.42f, h * 0.44f, w * 0.44f, h * 0.12f)
-                    close()
-                }
-                drawPath(bigStar, color = color, style = stroke)
-                drawCircle(color = color, radius = w * 0.06f, center = Offset(w * 0.80f, h * 0.22f))
-                drawCircle(color = color, radius = w * 0.045f, center = Offset(w * 0.78f, h * 0.76f))
             }
         }
     }

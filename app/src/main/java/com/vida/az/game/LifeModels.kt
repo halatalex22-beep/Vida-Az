@@ -8,8 +8,7 @@ enum class GameTab(val label: String) {
     VIDA("Vida"),
     CARREIRA("Carreira"),
     RELACOES("Social"),
-    BENS("Bens"),
-    ATIVIDADES("Ações")
+    BENS("Bens")
 }
 
 enum class Gender(val label: String) {
